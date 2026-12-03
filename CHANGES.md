@@ -4,6 +4,10 @@ What each version fixes and adds. The newest on top. Written in English: the not
 shown as they are, in the console and on the server.
 The versions of the modules have their notes in the folder of each module.
 
+## 1.0.19 (2026-12-02)
+
+- Zappy 1, the module with one output, has the name of its family: it was Zappy 1CH. The devices that have it update to the new name and keep their settings
+
 ## 1.0.18 (2026-11-05)
 
 - Modules with one output no longer show the all-channels and invert buttons

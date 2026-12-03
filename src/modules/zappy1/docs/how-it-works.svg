@@ -9,20 +9,17 @@
 <text x="56" y="154" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#334155" text-anchor="start">Relay board, 1 channel</text>
 <text x="56" y="178" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#0f172a" text-anchor="start">its one input on one pin of</text>
 <text x="56" y="197" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#0f172a" text-anchor="start">the board</text>
-<path d="M190 219 L190 232" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-end="url(#m475569)"/>
 <rect x="40" y="234" width="300" height="92" rx="12" fill="#f3f5f8" stroke="#94a3b8" stroke-width="2"/>
 <text x="56" y="262" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#334155" text-anchor="start">What you plug in</text>
-<text x="56" y="286" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#0f172a" text-anchor="start">one socket, one lamp,</text>
-<text x="56" y="305" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#0f172a" text-anchor="start">a pump or a valve</text>
+<text x="56" y="286" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#0f172a" text-anchor="start">one socket, lamp, pump</text>
+<text x="56" y="305" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#0f172a" text-anchor="start">or valve</text>
 <text x="420" y="112" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#475569" text-anchor="start">ON THE BOARD</text>
 <rect x="420" y="126" width="380" height="400" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
 <rect x="436" y="142" width="348" height="172" rx="12" fill="#eaf8ef" stroke="#22a35a" stroke-width="2"/>
 <text x="452" y="172" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#166534" text-anchor="start">Zappy 1</text>
 <text x="533.4" y="172" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#475569" text-anchor="start">its own part</text>
-<text x="452" y="200" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#0f172a" text-anchor="start">which pin and one channel</text>
-<text x="452" y="221" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#0f172a" text-anchor="start">no page of its own: the console draws</text>
-<text x="452" y="242" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#0f172a" text-anchor="start">it from what the module publishes</text>
-<text x="452" y="263" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#0f172a" text-anchor="start">one short file of code</text>
+<text x="452" y="200" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#0f172a" text-anchor="start">one pin and one channel</text>
+<text x="452" y="221" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#0f172a" text-anchor="start">the same parts of the SDK as Zappy 2</text>
 <rect x="436" y="328" width="348" height="182" rx="12" fill="#eef0ff" stroke="#6366f1" stroke-width="2"/>
 <text x="452" y="358" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#3730a3" text-anchor="start">LoopMaxPro</text>
 <text x="566" y="358" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#475569" text-anchor="start">gives it the rest</text>
@@ -30,39 +27,28 @@
 <text x="502.5" y="389.55" font-family="Cascadia Mono, Consolas, Menlo, monospace" font-size="13" font-weight="600" fill="#3730a3" text-anchor="middle">PinBank&lt;1&gt;</text>
 <rect x="560" y="372" width="133" height="26" rx="13" fill="#ffffff" stroke="#6366f1" stroke-width="1.6"/>
 <text x="626.5" y="389.55" font-family="Cascadia Mono, Consolas, Menlo, monospace" font-size="13" font-weight="600" fill="#3730a3" text-anchor="middle">PinSchedule&lt;1&gt;</text>
-<rect x="700" y="372" width="54" height="26" rx="13" fill="#ffffff" stroke="#6366f1" stroke-width="1.6"/>
-<text x="727" y="389.55" font-family="Cascadia Mono, Consolas, Menlo, monospace" font-size="13" font-weight="600" fill="#3730a3" text-anchor="middle">gpio</text>
-<rect x="452" y="405" width="62" height="26" rx="13" fill="#ffffff" stroke="#6366f1" stroke-width="1.6"/>
-<text x="483" y="422.55" font-family="Cascadia Mono, Consolas, Menlo, monospace" font-size="13" font-weight="600" fill="#3730a3" text-anchor="middle">clock</text>
-<rect x="521" y="405" width="70" height="26" rx="13" fill="#ffffff" stroke="#6366f1" stroke-width="1.6"/>
-<text x="556" y="422.55" font-family="Cascadia Mono, Consolas, Menlo, monospace" font-size="13" font-weight="600" fill="#3730a3" text-anchor="middle">config</text>
-<text x="452" y="455" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#0f172a" text-anchor="start">the name, state after a power cut,</text>
-<text x="452" y="474" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#0f172a" text-anchor="start">four schedules for the channel</text>
+<text x="452" y="422" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#0f172a" text-anchor="start">a named outlet with schedules</text>
 <text x="452" y="498" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">network, settings, clock, console, updates: already there</text>
 <path d="M416 172 L346 172" fill="none" stroke="#475569" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#m475569)"/>
 <text x="380" y="163" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#334155" text-anchor="middle" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">1 pin</text>
 <text x="880" y="112" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#475569" text-anchor="start">HOW YOU USE IT</text>
-<rect x="880" y="126" width="280" height="66" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
-<text x="894" y="152" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#0f172a" text-anchor="start">Web console</text>
-<text x="894" y="173" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#0f172a" text-anchor="start">Device · Schedules · Info</text>
-<rect x="880" y="204" width="280" height="66" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
-<text x="894" y="230" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#0f172a" text-anchor="start">HTTP API · serial · MQTT</text>
-<text x="894" y="251" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#0f172a" text-anchor="start">the same commands: set, toggle, all ...</text>
-<rect x="880" y="282" width="280" height="84" rx="12" fill="#e6f9fc" stroke="#06b6d4" stroke-width="2"/>
-<text x="894" y="308" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#0e7490" text-anchor="start">Home Assistant</text>
-<text x="894" y="329" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#0f172a" text-anchor="start">found by itself: one outlet, with</text>
-<text x="894" y="347" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#0f172a" text-anchor="start">its name and on/off state</text>
-<rect x="880" y="378" width="280" height="84" rx="12" fill="#fff3ea" stroke="#f97316" stroke-width="2" stroke-dasharray="6 4"/>
-<text x="894" y="404" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#9a3412" text-anchor="start">From far away</text>
-<text x="1148" y="404" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="end">optional</text>
-<text x="894" y="425" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#0f172a" text-anchor="start">a bridge to a server of yours:</text>
-<text x="894" y="443" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#0f172a" text-anchor="start">the same page, remote</text>
+<rect x="880" y="126" width="280" height="84" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+<text x="894" y="152" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#0f172a" text-anchor="start">Console · HTTP · serial · MQTT</text>
+<text x="894" y="173" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#0f172a" text-anchor="start">the same channel and schedules</text>
+<text x="894" y="191" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#0f172a" text-anchor="start">from a browser or a program</text>
+<rect x="880" y="222" width="280" height="84" rx="12" fill="#e6f9fc" stroke="#06b6d4" stroke-width="2"/>
+<text x="894" y="248" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#0e7490" text-anchor="start">Home Assistant</text>
+<rect x="1084" y="232" width="64" height="22" rx="11" fill="#15803d"/>
+<path d="M1094 243 l4 4 l7 -8" fill="none" stroke="#ffffff" stroke-width="2"/>
+<text x="1111" y="247.5" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="start">tested</text>
+<text x="894" y="269" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#0f172a" text-anchor="start">one outlet, with its name</text>
+<text x="894" y="287" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#0f172a" text-anchor="start">and on/off state</text>
 <path d="M876 300 L804 300" fill="none" stroke="#6366f1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#m6366f1)"/>
 <path d="M804 330 L876 330" fill="none" stroke="#6366f1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#m6366f1)"/>
 <text x="840" y="288" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#3730a3" text-anchor="middle" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">asks</text>
 <text x="840" y="352" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#3730a3" text-anchor="middle" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">tells</text>
 <path d="M40 546 L1160 546" stroke="#d8dee6" stroke-width="1.5"/>
-<text x="40" y="570" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">ESP32 family and ESP8266 (Home Assistant on the ESP32 family). No cloud, no account: from the access point of the board or on the home network.</text>
+<text x="40" y="570" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">ESP32 family and ESP8266. One relay pin; no cloud, account or custom interface.</text>
 <rect x="40" y="584" width="34" height="18" rx="9" fill="#fff3ea" stroke="#f97316" stroke-width="1.6" stroke-dasharray="5 4"/>
 <text x="84" y="598" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">what you add</text>
 <rect x="186" y="584" width="34" height="18" rx="9" fill="#eaf8ef" stroke="#22a35a" stroke-width="1.6"/>

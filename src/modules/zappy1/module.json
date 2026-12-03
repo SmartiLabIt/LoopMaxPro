@@ -1,8 +1,8 @@
 {
-  "name": "zappy1ch",
+  "name": "zappy1",
   "kind": "hardware",
-  "title": "Zappy 1CH",
-  "version": "1.0.0",
+  "title": "Zappy 1",
+  "version": "1.0.1",
   "icon": "🔌",
   "uiApi": 1,
   "params": {

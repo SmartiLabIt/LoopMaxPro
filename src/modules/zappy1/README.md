@@ -1,4 +1,4 @@
-<p align="center"><a href="../../../README.md"><img src="../../../docs/assets/img/logo.webp" alt="LoopMaxPro" height="44"></a>&nbsp;&nbsp;&nbsp;<img src="../../../docs/assets/t/zappy1ch.svg" alt="Zappy 1" height="50"></p>
+<p align="center"><a href="../../../README.md"><img src="../../../docs/assets/img/logo.webp" alt="LoopMaxPro" height="44"></a>&nbsp;&nbsp;&nbsp;<img src="../../../docs/assets/t/zappy1.svg" alt="Zappy 1" height="50"></p>
 
 <p align="center"><img src="docs/mascot.webp" alt="The mascot of Zappy" width="300"></p>
 
@@ -27,7 +27,7 @@ The module works on its own, from the access point of the board or on the home n
 cloud and no account.
 
 It has no interface of its own: the console draws it from what the module publishes, its
-channel and its schedules. The code is one short file, [src/zappy1ch.cpp](src/zappy1ch.cpp),
+channel and its schedules. The code is one short file, [src/zappy1.cpp](src/zappy1.cpp),
 made of two parts of the SDK: a bank of pins ([src/sdk/pin_bank.h](../../sdk/pin_bank.h)) and
 its schedules ([src/sdk/pin_schedule.h](../../sdk/pin_schedule.h)): a short example of a
 hardware module.
@@ -72,7 +72,7 @@ A relay that switches mains voltage must be wired by someone qualified to do it 
 connect mains voltage to a GPIO.
 
 <p align="center">
-<img src="docs/Circuit.png" alt="Wiring diagram: an ESP32 board drives a one-channel relay on GPIO 22; the relay switches one load" width="520">
+<img src="docs/circuit.png" alt="Wiring diagram: an ESP32 board drives a one-channel relay on GPIO 22; the relay switches one load" width="520">
 </p>
 
 ### Pins
@@ -98,7 +98,7 @@ The modules of a firmware are named in `custom_lmp_modules`. Add an environment 
 ```ini
 [env:zappy1_esp32]
 extends = env:esp32dev
-custom_lmp_modules = zappy1ch
+custom_lmp_modules = zappy1
 ```
 
 ```text
@@ -108,15 +108,15 @@ pio run -e zappy1_esp32 -t upload
 To choose a different pin:
 
 ```ini
-custom_lmp_modules = zappy1ch:pins=16
+custom_lmp_modules = zappy1:pins=16
 ```
 
 Without touching the files, the same text goes in the `LMP_MODULES` variable of the shell,
 which wins over the option:
 
 ```text
-LMP_MODULES="zappy1ch:pins=16" pio run -e esp32dev -t upload
-$env:LMP_MODULES = "zappy1ch:pins=16"; pio run -e esp32dev -t upload
+LMP_MODULES="zappy1:pins=16" pio run -e esp32dev -t upload
+$env:LMP_MODULES = "zappy1:pins=16"; pio run -e esp32dev -t upload
 ```
 
 On the ESP32 family the console travels inside the firmware: `upload` is all. On the ESP8266
@@ -156,7 +156,7 @@ The module has three tabs in the console, all drawn by the console itself:
 
 ### Commands
 
-The target is `mod.zappy1ch`.
+The target is `mod.zappy1`.
 
 | Command | Arguments | What it does |
 |---------|-----------|--------------|
@@ -173,9 +173,9 @@ The target is `mod.zappy1ch`.
 | `sched.clear` | `channel` | Removes every schedule of the channel |
 
 ```text
-cmd mod.zappy1ch set channel=0 value=true
-cmd mod.zappy1ch name channel=0 name="Desk lamp"
-cmd mod.zappy1ch all value=false
+cmd mod.zappy1 set channel=0 value=true
+cmd mod.zappy1 name channel=0 name="Desk lamp"
+cmd mod.zappy1 all value=false
 ```
 
 The commands are the same from the serial console and the HTTP API, and from MQTT where the
@@ -193,7 +193,7 @@ firmware has it: see [Serial console](../../../docs/serial-console.md) and
 Channel 0 on from 08:00 to 18:00 from Monday to Friday:
 
 ```text
-cmd mod.zappy1ch sched.add channel=0 days=62 on=480 off=1080
+cmd mod.zappy1 sched.add channel=0 days=62 on=480 off=1080
 ```
 
 A schedule that happens once is removed by itself when it is over.

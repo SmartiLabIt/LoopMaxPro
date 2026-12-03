@@ -1,5 +1,7 @@
 // Tests on the PC of the parts the SDK gives to a module: pins, schedules, a button, a value
 // read again and again, a chip on a bus, a service on the network.
+#include <fstream>
+
 #include "../support/online_system.h"
 #include "sdk/devices.h"
 #include "sdk/pin_bank.h"
@@ -1159,9 +1161,96 @@ void test_zappy2_free() {
   TEST_ASSERT_TRUE(held.v["pins"].at(1)["name"].stringEquals("Heater"));
 }
 
+// ---------------------------------------------------------------- Zappy 1
+
+lmp::sdk::Module& lmp_module_zappy1();
+
+// Writes a file on the storage of the board, before the system starts.
+void putFile(TestBoard& tb, const char* path, const char* content) {
+  tb.native().fs.mount(true);
+  tb.native().fs.mkdir("/cfg");
+  tb.native().fs.mkdir("/cfg/m");
+  std::ofstream out(tb.native().fs.root() + path, std::ios::binary);
+  out << content;
+  TEST_ASSERT_TRUE(out.good());
+  out.close();
+  tb.native().fs.unmount();
+}
+
+std::string fileAt(Kernel& kernel, const char* path) {
+  static char text[4096];
+  size_t length = 0;
+  if (kernel.api<IStorage>()->readFile(path, text, sizeof(text), length) != Status::Ok) return std::string();
+  return std::string(text, length);
+}
+
+// Up to its version 1.0.0 Zappy 1 was named zappy1ch, and a device that updates has its settings
+// in the file of that name: the name of the line, its schedules, the restore. It keeps them. The
+// old file stays where it was, and once the new one is there the old one is not read again.
+void test_zappy1_keeps_the_settings_it_had_as_zappy1ch() {
+  TestBoard tb;
+  putFile(tb, "/cfg/m/zappy1ch.json",
+          "{\"v\":1,\"restore\":false,\"pins\":[{\"i\":0,\"name\":\"Desk lamp\",\"inverted\":true}],"
+          "\"schedules\":[{\"id\":4,\"channel\":0,\"type\":\"weekly\",\"enabled\":true,\"days\":62,"
+          "\"on\":480,\"off\":1080}]}");
+  {
+    LoopMax app(tb.board);
+    Logger::setInstance(&app.kernel().log());
+    TEST_ASSERT_TRUE(app.modules().add(lmp_module_zappy1()) == Status::Ok);
+    TEST_ASSERT_TRUE(app.begin() == Status::Ok);
+    run(app.kernel(), tb.clock, 1500);
+
+    Doc doc(app.kernel(), "mod.zappy1");
+    TEST_ASSERT_TRUE(doc.v["pins"].at(0)["name"].stringEquals("Desk lamp"));
+    TEST_ASSERT_TRUE(doc.v["pins"].at(0)["inverted"].asBool());
+    TEST_ASSERT_FALSE(doc.v["restore"].asBool(true));
+    TEST_ASSERT_EQUAL_UINT(1, doc.v["schedules"].size());
+    const JsonValue s = doc.v["schedules"].at(0);
+    TEST_ASSERT_EQUAL_INT64(4, s["id"].asInt());
+    TEST_ASSERT_EQUAL_INT64(62, s["days"].asInt());
+    TEST_ASSERT_EQUAL_INT64(480, s["on"].asInt());
+    TEST_ASSERT_EQUAL_INT64(1080, s["off"].asInt());
+
+    TEST_ASSERT_TRUE(fileAt(app.kernel(), "/cfg/m/zappy1.json").find("Desk lamp") != std::string::npos);
+    TEST_ASSERT_TRUE(fileAt(app.kernel(), "/cfg/m/zappy1ch.json").find("Desk lamp") != std::string::npos);
+
+    // A change goes in the new file.
+    CmdContext ctx;
+    TEST_ASSERT_TRUE(app.kernel().commands().execute("mod.zappy1", "name",
+                                                     JsonValue::parse("{\"channel\":0,\"name\":\"Heater\"}"),
+                                                     ctx) == Status::Ok);
+    run(app.kernel(), tb.clock, LMP_CONFIG_SAVE_DELAY_MS + 200);
+    Logger::setInstance(nullptr);
+  }
+  tb.native().fs.unmount();
+
+  LoopMax app(tb.board);
+  Logger::setInstance(&app.kernel().log());
+  TEST_ASSERT_TRUE(app.modules().add(lmp_module_zappy1()) == Status::Ok);
+  TEST_ASSERT_TRUE(app.begin() == Status::Ok);
+  run(app.kernel(), tb.clock, 1500);
+  Doc doc(app.kernel(), "mod.zappy1");
+  TEST_ASSERT_TRUE(doc.v["pins"].at(0)["name"].stringEquals("Heater"));
+  TEST_ASSERT_EQUAL_UINT(1, doc.v["schedules"].size());
+}
+
+// A new device has no file of the former name: Zappy 1 starts with its own settings.
+void test_zappy1_without_a_former_file() {
+  OnlineSystem sys(false, nullptr, 1500, {&lmp_module_zappy1()});
+  Doc doc(sys.kernel(), "mod.zappy1");
+  TEST_ASSERT_EQUAL_UINT(1, doc.v["pins"].size());
+  TEST_ASSERT_TRUE(doc.v["pins"].at(0)["name"].stringEquals("Line 1"));
+  TEST_ASSERT_TRUE(doc.v["restore"].asBool());
+  TEST_ASSERT_EQUAL_UINT(0, doc.v["schedules"].size());
+  TEST_ASSERT_FALSE(sys.kernel().api<IStorage>()->exists("/cfg/m/zappy1ch.json"));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_zappy2_free);
+  // The module is one object for the whole run: first the one that finds nothing.
+  RUN_TEST(test_zappy1_without_a_former_file);
+  RUN_TEST(test_zappy1_keeps_the_settings_it_had_as_zappy1ch);
   RUN_TEST(test_outputs_are_driven_by_channel);
   RUN_TEST(test_names_and_inverted_channels);
   RUN_TEST(test_channels_come_back_after_a_restart);

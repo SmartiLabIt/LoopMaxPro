@@ -11,7 +11,7 @@ using namespace lmp::test;
 
 // The modules of the products are compiled in the build of the PC too.
 lmp::sdk::Module& lmp_module_zappy2();
-lmp::sdk::Module& lmp_module_zappy1ch();
+lmp::sdk::Module& lmp_module_zappy1();
 lmp::sdk::Module& lmp_module_rgb();
 lmp::sdk::Module& lmp_module_ganjaleaf();
 lmp::sdk::Module& lmp_module_meteowifi();
@@ -923,15 +923,15 @@ void test_the_modules_of_the_products_say_their_things() {
   TEST_ASSERT_FALSE(off.v["things"]["values"]["ch1"].asBool(true));
 }
 
-void test_zappy1ch_has_no_collective_things() {
-  OnlineSystem sys(false, nullptr, 1500, {&lmp_module_zappy1ch()});
-  Answer answer(sys, "mod.zappy1ch", "things", "{}");
+void test_zappy1_has_no_collective_things() {
+  OnlineSystem sys(false, nullptr, 1500, {&lmp_module_zappy1()});
+  Answer answer(sys, "mod.zappy1", "things", "{}");
   TEST_ASSERT_TRUE(answer.status == Status::Ok);
   TEST_ASSERT_EQUAL_UINT(1, answer.v["things"].size());
   TEST_ASSERT_TRUE(answer.v["things"].at(0)["id"].stringEquals("ch0"));
 
   Json<8192> manifest;
-  TEST_ASSERT_TRUE(sys.kernel().commands().manifest("mod.zappy1ch", manifest.w) == Status::Ok);
+  TEST_ASSERT_TRUE(sys.kernel().commands().manifest("mod.zappy1", manifest.w) == Status::Ok);
   const JsonValue doc = manifest.parse();
   const JsonValue commands = doc["commands"];
   for (size_t i = 0; i < commands.size(); ++i) {
@@ -943,7 +943,7 @@ void test_zappy1ch_has_no_collective_things() {
 // a home system and a server see nothing of the module but its name. A new module is added
 // to this list.
 void test_every_module_tells_its_things() {
-  sdk::Module* const modules[] = {&lmp_module_zappy1ch(),  &lmp_module_zappy2(),    &lmp_module_rgb(),
+  sdk::Module* const modules[] = {&lmp_module_zappy1(),  &lmp_module_zappy2(),    &lmp_module_rgb(),
                                   &lmp_module_ganjaleaf(),
                                   &lmp_module_meteowifi(), &lmp_module_espradio(), &lmp_module_expnet()};
   for (sdk::Module* module : modules) {
@@ -980,6 +980,6 @@ int main(int, char**) {
   RUN_TEST(test_a_value_is_set_within_what_the_thing_takes);
   RUN_TEST(test_more_parts_than_the_book_holds);
   RUN_TEST(test_the_modules_of_the_products_say_their_things);
-  RUN_TEST(test_zappy1ch_has_no_collective_things);
+  RUN_TEST(test_zappy1_has_no_collective_things);
   return UNITY_END();
 }
