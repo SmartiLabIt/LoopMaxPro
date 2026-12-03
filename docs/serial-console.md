@@ -43,7 +43,7 @@ Which port it is depends on the board ([Boards](boards.md)):
 | The console is on | Environments |
 |-------------------|--------------|
 | the USB-serial bridge of the board | `esp32dev`, `esp32c3`, `esp32c6_n16`, `heltec_v3`, `heltec_wifi_kit8`, `esp8266_nodemcu`, `mega_wifi_esp8266` |
-| the USB port of the chip | `esp32s3_n8`, `esp32s2_mini`, `esp32c3_usb` |
+| the USB port of the chip | `esp32s3_n8`, `esp32s3_n16r8`, `esp32s2_mini`, `esp32c3_usb` |
 
 ### Open the port without restarting the board
 

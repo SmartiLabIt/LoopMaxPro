@@ -66,7 +66,7 @@ The free modules of this repository. Each one has its page, with hardware, build
 
 | Module | What it is |
 |--------|------------|
-| [EspRadio](src/modules/espradio/README.md) | A web radio in the page of the device: stations, favourites, looks to choose from |
+| [EspWebMedia](src/modules/espwebmedia/README.md) | TV, media player and web radio in the page of the device: the browser plays, the board keeps favourites and addresses |
 | [ExpNet](src/modules/expnet/README.md) | Networks Explorer: the devices of your home network, watched services, alerts |
 | [GanjaLeaf](src/modules/ganjaleaf/README.md) | A lamp in the shape of a leaf: an RGB strip and a ring of LEDs |
 | [MeteoWifi](src/modules/meteowifi/README.md) | The weather of your town, in the console and on a small display |

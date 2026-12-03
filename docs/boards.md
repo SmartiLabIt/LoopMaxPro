@@ -33,6 +33,7 @@ tables of the system. Both are explained in [Build and flash](build.md#tiers-and
 |-------|------|-------|-----------------|-------|---------|------|--------------|
 | ESP32 development board with a WROOM module | ESP32, 2 cores, 240 MHz | 4 MB | 520 KB | no | normal | MID | `esp32dev`, `esp32dev_idf` |
 | ESP32-S3 DevKitC-1 N8R2 | ESP32-S3, 2 cores, 240 MHz | 8 MB | 512 KB | 2 MB | normal | MAX | `esp32s3_n8`, `esp32s3_n8_idf` |
+| ESP32-S3 N16R8, such as the compact "Nano" boards | ESP32-S3, 2 cores, 240 MHz | 16 MB | 512 KB | 8 MB, octal | normal | MAX | `esp32s3_n16r8`, `esp32s3_n16r8_idf` |
 | Heltec WiFi LoRa 32 V3 | ESP32-S3, 2 cores, 240 MHz | 8 MB | 512 KB | no | normal | MID | `heltec_v3`, `heltec_v3_idf` |
 | Lolin S2 mini | ESP32-S2, 1 core, 240 MHz | 4 MB | 320 KB | 2 MB | light | MID | `esp32s2_mini` |
 | ESP32-C3 with a USB to UART bridge | ESP32-C3, 1 core, 160 MHz | 4 MB | 400 KB | no | normal | MID | `esp32c3`, `esp32c3_idf` |
@@ -53,6 +54,7 @@ download mode by hand.
 |-------------|------------------|----------------|--------------|----------------------------|
 | `esp32dev` | `esp32dev` | UART0, through the USB bridge | nothing more | GPIO4: wire a button |
 | `esp32s3_n8` | `esp32-s3-devkitc-1` | USB port of the chip | PSRAM | GPIO4: wire a button |
+| `esp32s3_n16r8` | `esp32-s3-devkitc-1` | USB port of the chip | octal PSRAM | GPIO4: wire a button |
 | `heltec_v3` | `heltec_wifi_lora_32_V3` | UART0, through the USB bridge | SX1262 LoRa radio, 868 MHz; OLED display, 0.96 inch; battery connector with charger | GPIO0: the PRG button |
 | `esp32s2_mini` | `lolin_s2_mini` | USB port of the chip | PSRAM | GPIO0: the button 0 |
 | `esp32c3` | `esp32-c3-devkitm-1` | UART0, through the USB bridge | nothing more | GPIO4: wire a button |
@@ -123,8 +125,8 @@ BOOT before the board restarts at the end, or it waits for another upload and lo
 
 ### ESP32-S3 N8R2, `esp32s3_n8`
 
-The board with the most room: two cores, 8 MB of flash, 2 MB of PSRAM, many pins. It is the only
-one at tier MAX. The large buffers of the system go to the PSRAM, and the internal RAM stays for
+Two cores, 8 MB of flash, 2 MB of PSRAM, many pins: with the N16R8 below, the boards at tier
+MAX. The large buffers of the system go to the PSRAM, and the internal RAM stays for
 the radio and the tasks. The console is on the USB port of the chip: on boards with two USB
 connectors, use the one wired to the chip, not the one of the UART bridge. The LED of the board
 is an addressable RGB LED, not a plain LED on a pin.
@@ -136,6 +138,33 @@ is an addressable RGB LED, not a plain LED on a pin.
 | GPIO19, 20 | USB of the chip: the console |
 | GPIO26 to 32 | Flash and PSRAM: not usable |
 | GPIO43, 44 | UART0: free, because the console is on USB |
+| GPIO1 to 10 | Analog inputs |
+| GPIO4 | Reset button of LoopMaxPro |
+
+### ESP32-S3 N16R8, `esp32s3_n16r8`
+
+The board with the most room: two cores, 16 MB of flash and 8 MB of PSRAM inside the chip
+(ESP32-S3R8), often sold as a compact board with one USB-C connector, the one of the chip. It is
+the board suggested for EspWebMedia, and the web flasher offers it for that firmware; any module
+builds on it.
+
+Its PSRAM is octal: the firmware of the N8R2, made for a quad PSRAM, does not find it, and the
+build with ESP-IDF stops at the start and starts again without end. That is why it is a board of
+its own. The flash is read on four lines (QIO), the files have 4.8 MB, and with ESP-IDF the
+buffers of TLS, of the Wi-Fi and of lwIP go to the PSRAM, so that the internal RAM stays for the
+tasks: about 200 KB of it are free at rest.
+
+Restarted from the RTS line of its USB, as esptool does after an upload, this board stays in
+download mode and looks empty; `tools/flash.py` restarts it from its watchdog. A power cycle
+starts it as well.
+
+| Pin | Use |
+|-----|-----|
+| GPIO0 | BOOT button. Read at power-on |
+| GPIO3, 45, 46 | Read at power-on |
+| GPIO19, 20 | USB of the chip: the console |
+| GPIO26 to 32 | Flash: not usable |
+| GPIO33 to 37 | Octal PSRAM: not usable |
 | GPIO1 to 10 | Analog inputs |
 | GPIO4 | Reset button of LoopMaxPro |
 
@@ -386,7 +415,7 @@ build gives when the environment names none.
 | [GanjaLeaf](../src/modules/ganjaleaf/README.md) | ESP32 family | Leaf as RGB Controller. Ring: 23 on the ESP32, 10 on the others, 4 on the Heltec V3 |
 | [MeteoWifi](../src/modules/meteowifi/README.md) | ESP32 family, ESP8266 | Display on an ESP8266: SDA 4, SCL 5; on the NodeMCU also SDA 14, SCL 12. On the ESP32 family the pins of the display are given in the build |
 | [ExpNet](../src/modules/expnet/README.md) | ESP32 family, normal edition | no pins |
-| [EspRadio](../src/modules/espradio/README.md) | ESP32 family | no pins |
+| [EspWebMedia](../src/modules/espwebmedia/README.md) | ESP32 family with ESP-IDF, not the ESP32-C3 | no pins |
 
 ## Boards that are not supported
 

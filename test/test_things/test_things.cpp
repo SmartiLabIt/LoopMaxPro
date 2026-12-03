@@ -15,7 +15,7 @@ lmp::sdk::Module& lmp_module_zappy1();
 lmp::sdk::Module& lmp_module_rgb();
 lmp::sdk::Module& lmp_module_ganjaleaf();
 lmp::sdk::Module& lmp_module_meteowifi();
-lmp::sdk::Module& lmp_module_espradio();
+lmp::sdk::Module& lmp_module_espwebmedia();
 lmp::sdk::Module& lmp_module_expnet();
 
 void setUp() {}
@@ -945,7 +945,7 @@ void test_zappy1_has_no_collective_things() {
 void test_every_module_tells_its_things() {
   sdk::Module* const modules[] = {&lmp_module_zappy1(),  &lmp_module_zappy2(),    &lmp_module_rgb(),
                                   &lmp_module_ganjaleaf(),
-                                  &lmp_module_meteowifi(), &lmp_module_espradio(), &lmp_module_expnet()};
+                                  &lmp_module_meteowifi(), &lmp_module_espwebmedia(), &lmp_module_expnet()};
   for (sdk::Module* module : modules) {
     const char* name = module->manifest().name;
     OnlineSystem sys(true, nullptr, 1500, {module});

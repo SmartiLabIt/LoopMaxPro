@@ -34,7 +34,7 @@ home, this index, the page before and the page after.
 | 8 | [Writing a module](writing-a-module.md) | From an empty folder to a working module, step by step |
 
 The free modules have their own pages:
-[EspRadio](../src/modules/espradio/README.md),
+[EspWebMedia](../src/modules/espwebmedia/README.md),
 [ExpNet](../src/modules/expnet/README.md),
 [GanjaLeaf](../src/modules/ganjaleaf/README.md),
 [MeteoWifi](../src/modules/meteowifi/README.md),

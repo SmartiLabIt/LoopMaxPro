@@ -120,11 +120,12 @@ PlatformIO runs the scripts of [tools/pio/](../tools/pio) at every build.
 | `esp32dev_debug` | The same, as a debug build: `LMP_DEBUG` and the log at level 5, trace | Arduino |
 | `esp32dev_manual` | The same firmware as `esp32dev`, for boards whose serial adapter cannot start the download mode: 115200 baud, no automatic reset | Arduino |
 | `esp32s3_n8` | ESP32-S3 N8R2: 8 MB of flash, 2 MB of PSRAM | Arduino |
+| `esp32s3_n16r8` | ESP32-S3 N16R8: 16 MB of flash, 8 MB of octal PSRAM | Arduino |
 | `heltec_v3` | Heltec WiFi LoRa 32 V3 | Arduino |
 | `esp32s2_mini` | Lolin S2 mini, ESP32-S2 | Arduino |
 | `esp32c3` | ESP32-C3 with a USB to UART bridge | Arduino |
 | `esp32c3_usb` | ESP32-C3 boards without a bridge: console on the USB port of the chip | Arduino |
-| `esp32dev_idf`, `esp32s3_n8_idf`, `heltec_v3_idf`, `esp32c3_idf`, `esp32c3_usb_idf` | The boards above | ESP-IDF |
+| `esp32dev_idf`, `esp32s3_n8_idf`, `esp32s3_n16r8_idf`, `heltec_v3_idf`, `esp32c3_idf`, `esp32c3_usb_idf` | The boards above | ESP-IDF |
 | `esp32c6_n16` | ESP32-C6 with 16 MB of flash | ESP-IDF |
 | `heltec_wifi_kit8` | Heltec WiFi Kit 8, ESP8266 | Arduino |
 | `esp8266_nodemcu` | NodeMCU V3 with an ESP-12F module, ESP8266 | Arduino |
@@ -168,7 +169,7 @@ values are in [include/lmp_config.h](../include/lmp_config.h).
 
 | | MIN, `LMP_TIER=1` | MID, `LMP_TIER=2` | MAX, `LMP_TIER=3` |
 |---|---|---|---|
-| Used by | ESP8266 boards | ESP32, S2, C3, C6, Heltec V3 | ESP32-S3 N8R2, PC |
+| Used by | ESP8266 boards | ESP32, S2, C3, C6, Heltec V3 | ESP32-S3 N8R2 and N16R8, PC |
 | Modules in one firmware | 4 | 8 | 16 |
 | Commands | 48 | 96 | 160 |
 | Sessions of the console | 2 | 4 | 8 |
@@ -244,7 +245,7 @@ becomes
 The build stops with a clear message for a module that does not exist, a module named twice, a
 parameter the module does not have, a value of the wrong type (the default in `params` of
 `module.json` gives the type), and two modules that cannot be on the same device (`notWith` in
-`module.json`: `espradio` and `expnet`, for one).
+`module.json`: `espwebmedia` and `expnet`, for one).
 
 **Pins.** A pin parameter left at its default, -1, takes the pin the module knows for that board:
 `boardPins` in its `module.json`, first by board name (`board:heltec_v3`), then by chip
@@ -283,7 +284,7 @@ Remove-Item Env:LMP_MODULES
 | [GanjaLeaf](../src/modules/ganjaleaf/README.md) | `ganjaleaf` | `leaf`: red, green, blue; `ring`: the pin of the LED ring; `leds`: how many LEDs, 12 |
 | [MeteoWifi](../src/modules/meteowifi/README.md) | `meteowifi` | `sda`, `scl`: the I2C pins of the display; `sda2`, `scl2`: a second place to look for it; `address`: 60, which is 0x3C |
 | [ExpNet](../src/modules/expnet/README.md) | `expnet` | none |
-| [EspRadio](../src/modules/espradio/README.md) | `espradio` | none |
+| [EspWebMedia](../src/modules/espwebmedia/README.md) | `espwebmedia` | none; ESP-IDF only |
 
 Which chips each module runs on is in [Boards](boards.md#the-free-modules-and-their-boards).
 
@@ -334,7 +335,7 @@ to the firmware of before when the new one does not hold.
 |-------|-------|--------------------|------------|-----------|---------|
 | `esp32_4mb.csv` | 4 MB | 1.5 MB | 896 KB | 64 KB | `esp32dev`, `esp32c3`, `esp32c3_usb`, `esp32s2_mini` |
 | `esp32_8mb.csv` | 8 MB | 3 MB | 1.9 MB | 64 KB | `esp32s3_n8`, `heltec_v3` |
-| `esp32_16mb.csv` | 16 MB | 5.5 MB | 4.7 MB | 256 KB | `esp32c6_n16` |
+| `esp32_16mb.csv` | 16 MB | 5.5 MB | 4.7 MB | 256 KB | `esp32c6_n16`, `esp32s3_n16r8` |
 
 The first part is the same in the three tables: `nvs`, 20 KB at 0x9000, holds the settings;
 `otadata`, 8 KB at 0xE000, remembers which slot runs; `app0` starts at 0x10000. In the 4 MB

@@ -395,7 +395,7 @@ What the free modules present:
 | [GanjaLeaf](../src/modules/ganjaleaf/README.md) | Two lights, `light0` and `light1`: the leaf and the ring, each with its effect and its speed |
 | [MeteoWifi](../src/modules/meteowifi/README.md) | Sensors `temperature`, `feels`, `humidity`, `wind`; the button `refresh`; the city to write, `place`, and the degrees to choose, `units` |
 | [ExpNet](../src/modules/expnet/README.md) | For each service watched, whether it answers and how long it takes; for each PC, whether it is on and a button that wakes it; how many devices are in the network |
-| [EspRadio](../src/modules/espradio/README.md) | One sensor, `favs`: how many favourite stations the device keeps. The sound is of the browser |
+| [EspWebMedia](../src/modules/espwebmedia/README.md) | Two sensors, `favs` and `places`: how many favourite stations and addresses of the player the device keeps; and whether the login to Spotify is made. Sound and pictures are of the browser |
 
 ### What you can do with it
 

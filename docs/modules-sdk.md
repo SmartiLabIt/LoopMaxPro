@@ -70,7 +70,7 @@ The modules in this repository:
 | [GanjaLeaf](../src/modules/ganjaleaf/README.md) | `hardware` | An RGB strip and a ring of addressable LEDs | Two lights, each with its own schedules |
 | [MeteoWifi](../src/modules/meteowifi/README.md) | `online` | The weather of a place, in the console and on an OLED display | The network, a component on the board, things |
 | [ExpNet](../src/modules/expnet/README.md) | `online` | The bench of a network: who is there, response times, services, Wake-on-LAN | The probe service, a tune, a large interface of its own |
-| [EspRadio](../src/modules/espradio/README.md) | `online` | A web radio played by the browser, favourites kept on the device | A module that is mostly interface, with a file of its own |
+| [EspWebMedia](../src/modules/espwebmedia/README.md) | `online` | TV, media player and web radio played by the browser; favourites and addresses kept on the device | A module that is mostly interface, with files of its own and questions to the network of the house |
 | `demo`, in [test/modules/demo](../test/modules/demo) | `hardware` | Two outputs, a button, three settings, one command | The module of the tests and of the PC simulator |
 
 ## Kinds of module
@@ -79,7 +79,7 @@ The modules in this repository:
 |------|--------|-----|------|
 | `hardware` | `ModuleKind::Hardware` | Pins, PWM, analog inputs | Zappy 1, Zappy 2, RGB Controller, GanjaLeaf, demo |
 | `bridge` | `ModuleKind::Bridge` | Hardware outside the board, or other devices | – |
-| `online` | `ModuleKind::Online` | Services on the network | MeteoWifi, ExpNet, EspRadio |
+| `online` | `ModuleKind::Online` | Services on the network | MeteoWifi, ExpNet, EspWebMedia |
 | `ui` | `ModuleKind::Ui` | Something that lives in the browser, with no code on the device | – |
 | `headless` | `ModuleKind::Headless` | Logic without an interface | – |
 
@@ -559,7 +559,7 @@ lmp::Status thingSet(const char* id, const lmp::sdk::ThingAsk&) override {
 
 - **Every module tells its things**: what who uses it reads and commands. A home system, and a
   server that reads the device as data, know nothing else of a module. A module with nothing
-  to turn on tells at least what it keeps, as EspRadio tells how many stations.
+  to turn on tells at least what it keeps, as EspWebMedia tells how many stations and addresses.
 - **The ids never change**: they are how the home system remembers a thing.
 - A name is one text, or two: the English one, then the Italian one, the two languages of the
   firmware.
@@ -721,7 +721,7 @@ Three questions before touching the OS:
 What the tune does not do: it does not change what the board is (tier, memory class, edition),
 and it does not replace a test on the real board. A module sizes its own lists and buffers on
 the memory class of the board, `LMP_MODULE_MEM` (1 small, 2 medium, 3 large), with no tune at
-all: ExpNet and EspRadio do.
+all: ExpNet and EspWebMedia do.
 
 ---
 

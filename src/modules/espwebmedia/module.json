@@ -1,0 +1,70 @@
+{
+  "name": "espwebmedia",
+  "kind": "online",
+  "title": "EspWebMedia",
+  "version": "1.1.0",
+  "icon": "🎧",
+  "uiApi": 1,
+  "ui": "ui/espwebmedia.js",
+  "uiShared": ["src/modules/espwebmedia/ui/shared.js"],
+  "params": {},
+  "requires": [
+    "net",
+    "probe",
+    "httpclient",
+    "config"
+  ],
+  "optional": [
+    "geo"
+  ],
+  "online": [
+    "api.radio-browser.info",
+    "somafm.com",
+    "api.laut.fm",
+    "itunes.apple.com",
+    "api.fyyd.de",
+    "api.spotify.com",
+    "accounts.spotify.com",
+    "w.soundcloud.com",
+    "cdn.jsdelivr.net",
+    "iptv-org.github.io",
+    "raw.githubusercontent.com"
+  ],
+  "pinParams": {},
+  "families": [
+    "esp32"
+  ],
+  "frameworks": [
+    "espidf"
+  ],
+  "editions": [
+    "normal"
+  ],
+  "defaultBoard": "esp32s3_n16r8",
+  "notWith": [
+    "expnet",
+    "expnetpro"
+  ],
+  "excludedBoards": {
+    "esp32c3": "The memory of the C3 is not enough for TV, media player and radio: EspWebMedia asks for an ESP32-S3, an ESP32 or a C6.",
+    "esp32c3_usb": "The memory of the C3 is not enough for TV, media player and radio: EspWebMedia asks for an ESP32-S3, an ESP32 or a C6."
+  },
+  "tune": {
+    "esp32": {
+      "LMP_WIFI_MAX_TX_QDBM": 34,
+      "LMP_WIFI_DYNAMIC_TX_BUFFERS": 12,
+      "LMP_WIFI_DYNAMIC_RX_BUFFERS": 12,
+      "LMP_GEO_HTTP": 1,
+      "LMP_SECURE_MIN_FREE": 44000,
+      "LMP_WEB_LANES": 2,
+      "LMP_MQTT_PLAIN_STACK": 4096,
+      "LMP_THINGS_PARTS": 16,
+      "LMP_HOME_STATES": 24,
+      "LMP_LOG_RING": 40,
+      "LMP_WEB_EVENT_CLIENTS": 2
+    }
+  },
+  "sources": [
+    "src"
+  ]
+}

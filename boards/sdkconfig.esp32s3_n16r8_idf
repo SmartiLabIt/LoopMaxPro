@@ -1,0 +1,19 @@
+# LoopMaxPro - ESP32-S3 N16R8 with ESP-IDF: 16 MB of flash, 8 MB of octal PSRAM inside the
+# chip, console on the USB port of the chip.
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/esp32_16mb.csv"
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# What this board has more than the N8R2, used, on this board only (2026-12-03): the flash read
+# on four lines, as the firmware with Arduino does (proved on the board), and the buffers of TLS,
+# of the Wi-Fi and of lwIP in the 8 MB of PSRAM, so that the internal RAM stays for the tasks and
+# the radio. Every secure connection (the bridge, the lists of the radios, Spotify) takes tens of
+# KB of buffers.
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y

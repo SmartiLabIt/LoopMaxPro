@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- EspWebMedia - the login to Spotify. Spotify gives a login only to a page in https, and a device
+     in a house is in http: so the login is made here, and the device gets it back.
+     Opened by the device with ?id=<Client ID of the owner>&back=<address of its page>; it sends
+     the owner to Spotify, takes what Spotify gives, and shows a key that goes back to that page
+     with the login after the # of the address, the part no server receives. Nothing is kept on this site and nothing is sent to it: the page is static,
+     and what it does happens in the browser of the owner. The address of this page is the
+     Redirect URI each owner writes in the app made at developer.spotify.com, and the setting
+     "spotifyBack" of the module. -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>EspWebMedia · Spotify</title>
+<style>
+body { margin:0; min-height:100vh; display:grid; place-items:center; background:#0b0f14; color:#e8edf4; font:16px/1.5 system-ui,sans-serif; }
+main { max-width:420px; padding:24px; text-align:center; }
+h1 { margin:0 0 12px; font-size:1.3rem; letter-spacing:.12em; }
+a { display:inline-block; margin-top:16px; padding:12px 22px; border-radius:24px; background:#1db954; color:#000; font-weight:700; text-decoration:none; }
+small { display:block; margin-top:22px; color:#9aa3ad; }
+code { display:block; margin-top:8px; padding:10px; border-radius:8px; background:#161c24; font-size:12px; word-break:break-all; user-select:all; }
+</style>
+</head>
+<body>
+<main><h1>ESPWEBMEDIA</h1><p id="say"></p><div id="more"></div></main>
+<script>
+(async () => {
+  const it = /^it/i.test(navigator.language);
+  const say = (a, b) => { document.getElementById('say').textContent = it ? a : b; };
+  const q = new URLSearchParams(location.search);
+  const here = location.origin + location.pathname;
+  const b64 = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  // Where the login may go back: a device in a house, or this site. Never anywhere else. A device
+  // in a house is a whole address of a private network (four numbers, not a name that begins
+  // like one: "10.some-site.example" is a site), "localhost", or a name of the house (".local").
+  const home = (url) => {
+    try {
+      const u = new URL(url);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+      const n = '\\.\\d{1,3}';
+      const house = new RegExp('^(10' + n + n + n + '|192\\.168' + n + n + '|172\\.(1[6-9]|2\\d|3[01])' + n + n + '|127' + n + n + n + ')$');
+      return house.test(u.hostname) || u.hostname === 'localhost' || /^[a-z0-9-]+\.local$/.test(u.hostname) || u.origin === location.origin;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  if (q.get('id') && q.get('back')) {
+    if (!home(q.get('back'))) {
+      say('Indirizzo di ritorno non valido.', 'Not a valid address to go back to.');
+      return;
+    }
+    const verifier = b64(crypto.getRandomValues(new Uint8Array(48)));
+    sessionStorage.setItem('ewr', JSON.stringify({ id: q.get('id'), back: q.get('back'), verifier }));
+    const challenge = b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+    location.replace('https://accounts.spotify.com/authorize?' + new URLSearchParams({
+      client_id: q.get('id'), response_type: 'code', redirect_uri: here, code_challenge_method: 'S256', code_challenge: challenge,
+      scope: 'user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative',
+    }));
+    return;
+  }
+
+  const kept = JSON.parse(sessionStorage.getItem('ewr') || 'null');
+  if (q.get('error')) {
+    say('Spotify non ha dato l\'accesso: ' + q.get('error'), 'Spotify did not grant the login: ' + q.get('error'));
+    return;
+  }
+  if (!q.get('code') || !kept) {
+    say('Questa pagina si apre dal dispositivo: scheda Lettore multimediale, Spotify.', 'This page is opened from the device: Media player tab, Spotify.');
+    return;
+  }
+  say('Un momento…', 'One moment…');
+  const r = await fetch('https://accounts.spotify.com/api/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: here, client_id: kept.id, code_verifier: kept.verifier }),
+  }).then((x) => x.json()).catch(() => ({}));
+  sessionStorage.removeItem('ewr');
+  history.replaceState(null, '', here);
+  if (!r.refresh_token) {
+    say('Accesso non riuscito: ' + (r.error_description || r.error || 'nessuna risposta'), 'The login failed: ' + (r.error_description || r.error || 'no answer'));
+    return;
+  }
+  const [base, hash] = kept.back.split('#');
+  const more = document.getElementById('more');
+  say('Accesso riuscito. Torna al dispositivo: la scheda terrà l\'accesso.', 'Logged in. Go back to the device: it will keep the login.');
+  more.innerHTML = '<a></a><small></small><code></code>';
+  more.querySelector('a').textContent = it ? 'TORNA AL DISPOSITIVO' : 'BACK TO THE DEVICE';
+  // The login travels after the # of the address: a browser never sends that part to a server,
+  // so it stays out of the logs of the site the console is on. After what the address already
+  // has there, which says the page to go back to.
+  more.querySelector('a').href = base + '#' + (hash ? hash.replace(/\/+$/, '') + '/' : '') + 'spot=' + encodeURIComponent(r.refresh_token);
+  more.querySelector('a').rel = 'noreferrer';
+  more.querySelector('small').textContent = it ? 'Se il tasto non funziona, copia questo codice nel dispositivo (Spotify, «Codice di accesso»):'
+    : 'If the button does not work, copy this code into the device (Spotify, "Login code"):';
+  more.querySelector('code').textContent = r.refresh_token;
+})();
+</script>
+</body>
+</html>
