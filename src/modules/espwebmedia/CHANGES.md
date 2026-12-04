@@ -3,6 +3,11 @@
 What each version fixes and adds. The newest on top. Written in English: the notes are
 shown as they are, in the console and on the server.
 
+## 1.1.1 (2026-12-04)
+
+- Spotify: when Spotify refuses, the page says why instead of "The reading failed": the account that made the app at developer.spotify.com has no Premium (with what to do), or the account that logged in is not among the users of the app (User Management)
+- Spotify: the steps to connect it say to make the app with the account that has Premium
+
 ## 1.1.0 (2026-12-03)
 
 - Free and open: the module is public and complete, with TV, media player and radio, and takes the place of EspRadio. At its first start it takes the favourite stations a board had with EspRadio

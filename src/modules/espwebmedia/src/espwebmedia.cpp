@@ -272,7 +272,7 @@ class Settings final : public lmp::sdk::ModuleConfig<Cfg> {
 };
 
 class EspWebMedia final : public lmp::sdk::Module {
-  LMP_MODULE("espwebmedia", "EspWebMedia", "\xF0\x9F\x8E\xA7", "1.1.0", lmp::sdk::ModuleKind::Online, 1000)
+  LMP_MODULE("espwebmedia", "EspWebMedia", "\xF0\x9F\x8E\xA7", "1.1.1", lmp::sdk::ModuleKind::Online, 1000)
 
  public:
   Status onInit(lmp::sdk::ModuleContext& c) override {

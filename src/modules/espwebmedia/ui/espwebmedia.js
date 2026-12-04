@@ -1682,6 +1682,12 @@ async function sp(ctx, method, path, body) {
   }
   const r = await fetch('https://api.spotify.com/v1/' + path, { method, headers: { Authorization: 'Bearer ' + SP.pass }, body: body && JSON.stringify(body) });
   if (r.status === 401) SP.until = 0;
+  if (r.status === 403) {
+    // Spotify says why in plain words: the owner of the app has no Premium, or the account that
+    // logged in is not among the users of the app. The page says the same, not a failed reading.
+    const why = await r.text().catch(() => '');
+    throw new Error(/premium/i.test(why) ? 'spprem' : /not (be )?registered/i.test(why) ? 'spuser' : r.status);
+  }
   if (!r.ok) throw new Error(r.status);
   return r.status === 200 ? r.json().catch(() => null) : null;
 }
@@ -1712,7 +1718,7 @@ async function spPlay(ctx, e) {
   const to = e.k === 'sd' ? e.i : SP.dev;
   await (e.k === 'sd' ? sp(ctx, 'PUT', 'me/player', { device_ids: [to], play: true })
     : sp(ctx, 'PUT', 'me/player/play' + (to ? '?device_id=' + to : ''), e.k === 'st' ? { uris: [e.u] } : { context_uri: e.u })).catch((x) => {
-    N.err = x.message === '404' ? 'spdev' : 'io';
+    N.err = x.message === '404' ? 'spdev' : spWhy(x.message) || 'io';
   });
   X.k = 'sp';
   setTimeout(() => spLook(ctx), 900);
@@ -1733,10 +1739,14 @@ async function spRows(ctx, word) {
         .concat(p.items.filter(Boolean).map((x) => ({ k: 'sl', t: x.name, u: x.uri, n: (x.owner || {}).display_name, l: pic(x) })));
     }
   } catch (x) {
-    N.err = x.message === 'denied' ? 'spout' : 'io';
+    N.err = x.message === 'denied' ? 'spout' : spWhy(x.message) || 'io';
   }
   N.busy = false;
   tell();
+}
+// A refusal of Spotify the page can name, or nothing.
+function spWhy(m) {
+  return m === 'spprem' || m === 'spuser' ? m : '';
 }
 
 // ---------------------------------------------------------------- the player: its deck
@@ -2307,7 +2317,7 @@ function Net({ ctx, T, doc, tv }) {
     ${!at && src === 'loc' && html`<div class="rk-c" style="justify-content:flex-start">${pick('upload', T('files'), false)}
       ${'webkitdirectory' in document.createElement('input') && pick('rk-folder', T('folder'), true)}</div>`}
     ${spot}
-    ${S.err && html`<p class="rk-s err" data-rk="neterr">${T('n.' + (/^(timeout|not_found|denied|busy|unsupported|invalid|no_mem|spdev|spout)$/.test(S.err) ? S.err : 'io'))}</p>`}
+    ${S.err && html`<p class="rk-s err" data-rk="neterr">${T('n.' + (/^(timeout|not_found|denied|busy|unsupported|invalid|no_mem|spdev|spout|spprem|spuser)$/.test(S.err) ? S.err : 'io'))}</p>`}
     ${chans.length > 0 && html`<div class="rk-pv" data-rk="live">
       <span class="rk-s" data-rk="livesay" title=${T('tv.lv', { on: count(1), off: nOff, q: count(-1) })}>${LIVE.of ? T('tv.try', { n: LIVE.n, of: LIVE.of })
         : html`<i class="rk-lt on"></i>${count(1)}<i class="rk-lt"></i>${nOff}<i class="rk-lt q"></i>${count(-1)}`}</span>
@@ -2609,6 +2619,8 @@ export default {
       'mod.espwebmedia.sp.none': 'Nessun dispositivo Spotify acceso: apri Spotify sul telefono, sul PC o su una cassa.',
       'mod.espwebmedia.n.spdev': 'Nessun dispositivo Spotify attivo: apri Spotify dove vuoi ascoltare e scegli quel dispositivo qui sotto.',
       'mod.espwebmedia.n.spout': 'L\'accesso a Spotify non vale più: rifallo.',
+      'mod.espwebmedia.n.spprem': 'Spotify rifiuta: l\'account che ha creato l\'app su developer.spotify.com deve avere Premium. Se Premium è su un altro account, crea l\'app con quello e scrivi il nuovo Client ID nelle impostazioni. Se l\'hai appena attivato, Spotify può metterci qualche ora.',
+      'mod.espwebmedia.n.spuser': 'Spotify non conosce questo account per la tua app: su developer.spotify.com, nella app, apri User Management e aggiungi l\'email di questo account (fino a 5).',
       'mod.espwebmedia.tv.pick': 'Scegli un canale, una telecamera o un video', 'mod.espwebmedia.tv.no': 'NESSUN SEGNALE',
       'mod.espwebmedia.tv.wait': 'SINTONIA', 'mod.espwebmedia.tv.play': 'IN ONDA', 'mod.espwebmedia.tv.err': 'ERRORE', 'mod.espwebmedia.tv.stop': '',
       'mod.espwebmedia.tv.e.down': 'Non risponde, o non lascia entrare questa pagina.', 'mod.espwebmedia.tv.e.fmt': 'Un formato che questo browser non sa mostrare.',
@@ -2630,7 +2642,7 @@ export default {
       'mod.espwebmedia.rd.it': 'Italia', 'mod.espwebmedia.rd.news': 'Notizie', 'mod.espwebmedia.rd.movies': 'Film', 'mod.espwebmedia.rd.music': 'Musica',
       'mod.espwebmedia.rd.sports': 'Sport', 'mod.espwebmedia.rd.kids': 'Bambini', 'mod.espwebmedia.rd.documentary': 'Documentari',
       'mod.espwebmedia.sp.how': 'Come collegare Spotify', 'mod.espwebmedia.sp.s1': 'Serve un abbonamento Spotify Premium.',
-      'mod.espwebmedia.sp.s2': 'Apri developer.spotify.com, entra con il tuo account e crea una app (Create app).',
+      'mod.espwebmedia.sp.s2': 'Apri developer.spotify.com, entra con l\'account che ha Premium e crea una app (Create app).',
       'mod.espwebmedia.sp.s3': 'Nella app, come Redirect URI scrivi {url} e tra le API scegli «Web API».',
       'mod.espwebmedia.sp.s4': 'Copia il Client ID della app nelle impostazioni di questo modulo, alla voce «Spotify: Client ID», e salva.',
       'mod.espwebmedia.sp.s5': 'Torna qui e tocca «Accedi a Spotify»: si apre la pagina di Spotify, accetti e torni qui da solo.',
@@ -2708,6 +2720,8 @@ export default {
       'mod.espwebmedia.sp.none': 'No Spotify device is on: open Spotify on the phone, on the PC or on a speaker.',
       'mod.espwebmedia.n.spdev': 'No active Spotify device: open Spotify where you want to listen and choose that device below.',
       'mod.espwebmedia.n.spout': 'The login to Spotify is no longer good: make it again.',
+      'mod.espwebmedia.n.spprem': 'Spotify refuses: the account that made the app at developer.spotify.com must have Premium. If Premium is on another account, make the app with that one and write the new Client ID in the settings. If you have just subscribed, Spotify can take a few hours.',
+      'mod.espwebmedia.n.spuser': 'Spotify does not know this account for your app: at developer.spotify.com, in the app, open User Management and add the email of this account (up to 5).',
       'mod.espwebmedia.tv.pick': 'Choose a channel, a camera or a video', 'mod.espwebmedia.tv.no': 'NO SIGNAL',
       'mod.espwebmedia.tv.wait': 'TUNING', 'mod.espwebmedia.tv.play': 'ON AIR', 'mod.espwebmedia.tv.err': 'ERROR', 'mod.espwebmedia.tv.stop': '',
       'mod.espwebmedia.tv.e.down': 'It does not answer, or does not let this page in.', 'mod.espwebmedia.tv.e.fmt': 'A format this browser cannot show.',
@@ -2729,7 +2743,7 @@ export default {
       'mod.espwebmedia.rd.it': 'Italy', 'mod.espwebmedia.rd.news': 'News', 'mod.espwebmedia.rd.movies': 'Movies', 'mod.espwebmedia.rd.music': 'Music',
       'mod.espwebmedia.rd.sports': 'Sports', 'mod.espwebmedia.rd.kids': 'Kids', 'mod.espwebmedia.rd.documentary': 'Documentaries',
       'mod.espwebmedia.sp.how': 'How to connect Spotify', 'mod.espwebmedia.sp.s1': 'A Spotify Premium subscription is needed.',
-      'mod.espwebmedia.sp.s2': 'Open developer.spotify.com, log in with your account and create an app (Create app).',
+      'mod.espwebmedia.sp.s2': 'Open developer.spotify.com, log in with the account that has Premium and create an app (Create app).',
       'mod.espwebmedia.sp.s3': 'In the app, write {url} as the Redirect URI and choose "Web API" among the APIs.',
       'mod.espwebmedia.sp.s4': 'Copy the Client ID of the app into the settings of this module, at "Spotify: Client ID", and save.',
       'mod.espwebmedia.sp.s5': 'Come back here and tap "Log in to Spotify": the page of Spotify opens, you accept and you are brought back here.',
