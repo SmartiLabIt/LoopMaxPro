@@ -127,6 +127,108 @@ void test_a_blocked_device_stops_its_modules_and_starts_them_again() {
   TEST_ASSERT_TRUE(sys.command("mod.demo", "config.reset", "{}") == Status::Ok);
 }
 
+// Blocked, the device takes from outside only what ends the block or keeps it reachable and in
+// order (the license, the network, the server, the updates, the access, its name, its log, the
+// restart): not the buses, the radio, the broker, the modules. The program itself is not stopped.
+void test_a_blocked_device_takes_only_what_ends_the_block() {
+  Guard guard;
+  OnlineSystem sys{true, nullptr, 1500, {}, &guard};
+  const char* bus = "{\"sda\":21,\"scl\":22}";
+  TEST_ASSERT_TRUE(sys.command("sys.bus", "i2cOpen", bus) == Status::Ok);
+  TEST_ASSERT_TRUE(sys.command("sys.bus", "i2cClose", "{}") == Status::Ok);
+
+  guard.close(true);
+  sys.advance(1100);
+  const char* field = nullptr;
+  TEST_ASSERT_TRUE(sys.command("sys.bus", "i2cOpen", bus, &field) == Status::Denied);
+  TEST_ASSERT_EQUAL_STRING("guard", field);
+  field = nullptr;
+  TEST_ASSERT_TRUE(sys.command("sys.mqtt", "reconnect", "{}", &field) == Status::Denied);
+  TEST_ASSERT_EQUAL_STRING("guard", field);
+  // What keeps it reachable and in order.
+  TEST_ASSERT_TRUE(sys.command("sys.config", "set", "{\"deviceName\":\"Blocked\"}") == Status::Ok);
+  TEST_ASSERT_TRUE(sys.command("sys.log", "clear", "{}") == Status::Ok);
+  // The program itself: a bridge that restarts the device, takes an update.
+  CmdContext inside;
+  inside.source = CmdSource::Internal;
+  TEST_ASSERT_TRUE(sys.kernel().commands().execute("sys.bus", "i2cOpen", JsonValue::parse(bus),
+                                                   inside) == Status::Ok);
+  inside = CmdContext();
+  inside.source = CmdSource::Internal;
+  TEST_ASSERT_TRUE(sys.kernel().commands().execute("sys.bus", "i2cClose", JsonValue::parse("{}"),
+                                                   inside) == Status::Ok);
+
+  // Free again: everything as before.
+  guard.close(false);
+  sys.advance(1500);
+  TEST_ASSERT_TRUE(sys.command("sys.bus", "i2cOpen", bus) == Status::Ok);
+  TEST_ASSERT_TRUE(sys.command("sys.bus", "i2cClose", "{}") == Status::Ok);
+}
+
+// Blocked, the device tells the server nothing of its work (what its radio hears), and the data
+// of its modules goes again when the block ends.
+void test_a_blocked_device_tells_the_server_nothing_of_its_work() {
+  Guard guard;
+  OnlineSystem sys{true, nullptr, 1500, {}, &guard};
+  Bridge bridge;
+  TEST_ASSERT_TRUE(sys.app.cloud().attach(bridge) == Status::Ok);
+  sys.advance(3000);
+  const auto heard = [&bridge]() {
+    for (const std::string& e : bridge.sent) {
+      if (e.find("lora.rx") != std::string::npos) return true;
+    }
+    return false;
+  };
+
+  guard.close(true);
+  sys.advance(1500);
+  bridge.sent.clear();
+  sys.kernel().events().publish(Event(EventId::LoraReceived, 32, 0, 17));
+  sys.advance(1500);
+  TEST_ASSERT_FALSE(heard());
+
+  guard.close(false);
+  sys.advance(1500);
+  bridge.sent.clear();
+  sys.kernel().events().publish(Event(EventId::LoraReceived, 32, 0, 17));
+  sys.advance(1500);
+  TEST_ASSERT_TRUE(heard());
+  sys.app.cloud().detach(bridge);
+}
+
+void withBroker(Config& config) {
+  config.mqtt.enabled = true;
+  config.mqtt.host.assign("broker.test");
+}
+
+// Blocked, the device leaves the broker of the home saying "offline": Home Assistant shows it so,
+// and nothing of it comes or goes there. Free again, it is back.
+void test_a_blocked_device_leaves_the_broker() {
+  Guard guard;
+  OnlineSystem sys{true, withBroker, 1500, {}, &guard};
+  TEST_ASSERT_TRUE(sys.app.mqtt().connected());
+  const auto lastStatus = [&sys]() -> std::string {
+    const std::vector<hal::native::MqttSent>& sent = sys.pc().mqtt.sent();
+    for (size_t i = sent.size(); i > 0; --i) {
+      if (sent[i - 1].topic == "lmp/loopmax-0001/status") return sent[i - 1].payload;
+    }
+    return "";
+  };
+  TEST_ASSERT_EQUAL_STRING("online", lastStatus().c_str());
+
+  guard.close(true);
+  sys.advance(1500);
+  TEST_ASSERT_FALSE(sys.app.mqtt().connected());
+  TEST_ASSERT_EQUAL_STRING("offline", lastStatus().c_str());
+  sys.advance(5000);
+  TEST_ASSERT_FALSE(sys.app.mqtt().connected());
+
+  guard.close(false);
+  sys.advance(1500);
+  TEST_ASSERT_TRUE(sys.app.mqtt().connected());
+  TEST_ASSERT_EQUAL_STRING("online", lastStatus().c_str());
+}
+
 // Blocked when it is switched on: its module takes no pin and moves no output.
 void test_a_device_that_starts_blocked_starts_no_module() {
   Guard guard;
@@ -237,6 +339,9 @@ int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_without_the_service_nothing_is_there);
   RUN_TEST(test_a_blocked_device_stops_its_modules_and_starts_them_again);
+  RUN_TEST(test_a_blocked_device_takes_only_what_ends_the_block);
+  RUN_TEST(test_a_blocked_device_tells_the_server_nothing_of_its_work);
+  RUN_TEST(test_a_blocked_device_leaves_the_broker);
   RUN_TEST(test_a_device_that_starts_blocked_starts_no_module);
   RUN_TEST(test_a_module_that_keeps_a_reduced_form_is_told);
   RUN_TEST(test_the_report_and_the_event_are_of_the_service);

@@ -24,6 +24,7 @@ class Eth : public ILink {
   void poll() override {}
   Status start() override;
   Status stop() override;
+  Status restart() override;
   void info(LinkInfo& out) const override;
   void mac(Mac& out) const override { out = mac_; }
 

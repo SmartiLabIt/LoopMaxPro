@@ -103,6 +103,8 @@ class CloudService : public Service, public ICloudService, private ILogSink {
   bool roomReady();
   void onUp(uint32_t nowMs);
   void flush(uint32_t nowMs);
+  // True when the service of the product blocks the device (a license over).
+  bool blocked() const;
   // Writes the envelope and hands it to the bridge. False when the bridge said Busy: what
   // was due stays due.
   // With whole set, an envelope longer than the room is not sent: tooLarge_ says so, and the

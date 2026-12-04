@@ -401,9 +401,10 @@ function onEvent(e) {
       else if (store.get().docs['sys.' + e.id]) {
         // An event with the name of a document of the system that is in use here: a service
         // the console does not know changed. Its document is read again, and the modules,
-        // which can stop and start with it.
+        // which can stop and start with it, and the state, which says when it blocks the device.
         refreshSoon('sys.' + e.id);
         refreshSoon('sys.modules', 400);
+        refreshSoon('state', 400);
       }
   }
 }

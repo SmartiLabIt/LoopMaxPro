@@ -15,6 +15,7 @@ class Link : public ILink {
   void poll() override;
   Status start() override;
   Status stop() override;
+  Status restart() override;
   void info(LinkInfo& out) const override { out = info_; }
   void mac(Mac& out) const override { out = Mac{{0x02, 0x4C, 0x4D, 0x45, 0x00, 0x01}}; }
 
@@ -28,6 +29,10 @@ class Link : public ILink {
   void setAddress(Ip4 address) { address_ = address; }
   const std::string& hostname() const { return hostname_; }
   unsigned starts() const { return starts_; }
+  // A chip that restarted by itself (a W5500 seen so): the address is lost, the link stays up,
+  // no address comes again until the chip is set up again (restart).
+  void goDeaf();
+  unsigned restarts() const { return restarts_; }
 
  private:
   void emit(NetEvent event);
@@ -41,9 +46,11 @@ class Link : public ILink {
   bool ready_ = false;
   bool running_ = false;
   bool plugged_ = true;
+  bool deaf_ = false;
   unsigned delay_ = 3;
   unsigned left_ = 0;
   unsigned starts_ = 0;
+  unsigned restarts_ = 0;
 };
 
 }  // namespace lmp::hal::native

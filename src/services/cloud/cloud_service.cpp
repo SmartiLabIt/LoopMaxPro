@@ -77,6 +77,12 @@ bool forServer(EventId id) {
   }
 }
 
+// What a device its product blocks (a license over) does not tell the server: what its radio
+// hears and sends. It is the work of the modules, which are stopped.
+bool ofTheWork(EventId id) {
+  return id == EventId::LoraReceived || id == EventId::LoraSent;
+}
+
 void copyText(StringView text, char* out, size_t cap) {
   const size_t n = text.size < cap - 1 ? text.size : cap - 1;
   if (n) memcpy(out, text.data, n);
@@ -200,6 +206,15 @@ void CloudService::onUp(uint32_t nowMs) {
 
 // ---------------------------------------------------------------- what the device tells
 
+bool CloudService::blocked() const {
+#if LMP_FEATURE_MODULES
+  const IProduct* product = kernel_->api<IProduct>();
+  return product && product->blocked();
+#else
+  return false;
+#endif
+}
+
 void CloudService::flush(uint32_t nowMs) {
   // Commands that ended: the outcome goes with the ref of the server.
   for (Waiting& wt : waiting_) {
@@ -237,6 +252,8 @@ void CloudService::flush(uint32_t nowMs) {
     single_ &= static_cast<uint16_t>(~bit);
   }
 #if LMP_FEATURE_MODULES
+  // A blocked device sends no data of its modules: they are sent again when the block ends.
+  if (moduleDocs_ && blocked()) moduleDocs_ = 0;
   if (moduleDocs_ && static_cast<int32_t>(nowMs - docsAtMs_) >= 0) {
     IModulesService* modules = kernel_->api<IModulesService>();
     for (size_t i = 0; i < 32 && moduleDocs_; ++i) {
@@ -558,7 +575,7 @@ void CloudService::runCommand(StringView target, StringView name, StringView arg
 void CloudService::onEvent(const Event& event) {
   if (!kernel_ || !bridge_) return;
   const uint32_t now = kernel_->now();
-  if (up_ && forServer(event.id)) {
+  if (up_ && forServer(event.id) && !(ofTheWork(event.id) && blocked())) {
     // The same event again, as the percent of an update, takes the place of the one waiting.
     size_t i = 0;
     while (i < eventCount_ && !(events_[i].id == event.id && events_[i].a == event.a)) ++i;
@@ -584,7 +601,18 @@ void CloudService::onEvent(const Event& event) {
     case EventId::InternetDown: part = kNet; break;
     case EventId::TimeSynced: part = kClock; break;
     // What the service of the product adds is in the part of the device.
-    case EventId::ProductChanged: part = kDevice; break;
+    case EventId::ProductChanged:
+      part = kDevice;
+#if LMP_FEATURE_MODULES
+      // Free again: the data of the modules goes to the server again, as after a connection.
+      if (up_ && event.b == 0 && !blocked()) {
+        const IModulesService* modules = kernel_->api<IModulesService>();
+        const size_t n = modules ? modules->count() : 0;
+        for (size_t i = 0; i < n && i < 32; ++i) moduleDocs_ |= 1u << i;
+        docsAtMs_ = now + LMP_CLOUD_DATA_MS;
+      }
+#endif
+      break;
     case EventId::ModuleState: part = kModules; break;
     case EventId::ConfigChanged:
       switch (event.a) {

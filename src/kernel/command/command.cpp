@@ -209,6 +209,21 @@ bool CommandBus::allows(CmdRole role, const Command& cmd) const {
   return strcmp(cmd.name, "thing.set") == 0;
 }
 
+// What a blocked device still takes from outside: what ends the block (the license, and the
+// time it is judged on), and what keeps the device reachable and in order: the network, the
+// server, the updates, the access to the console, its name and language, its log, the restart
+// and the reset. Never the modules, the radio, the broker, the buses, the pins.
+bool CommandBus::kept(const Command& cmd) const {
+  const Target& target = targets_[cmd.target];
+  if (strcmp(target.prefix, "sys") != 0) return false;
+  static const char* const kKept[] = {"license", "clock", "net", "cloud", "ota",
+                                      "web", "config", "log", "system"};
+  for (const char* name : kKept) {
+    if (strcmp(target.name, name) == 0) return true;
+  }
+  return false;
+}
+
 Status CommandBus::execute(StringView target, StringView command, const JsonValue& args,
                            CmdContext& ctx) {
   ctx.errorField = nullptr;
@@ -217,10 +232,16 @@ Status CommandBus::execute(StringView target, StringView command, const JsonValu
   const Command* cmd = findCommand(t, command);
   if (!cmd) return Status::NotFound;
 
+  // The program itself is not stopped by the block: the bridge restarts, takes an update.
+  const char* blocked =
+      blockFn_ && ctx.source != CmdSource::Internal ? blockFn_(blockCtx_) : nullptr;
   Args parsed;
   Status status = Status::Ok;
   if (!allows(ctx.role, *cmd)) {
     ctx.errorField = "role";
+    status = Status::Denied;
+  } else if (blocked && !kept(*cmd)) {
+    ctx.errorField = blocked;
     status = Status::Denied;
   } else {
     status = parse(*cmd, args, parsed, ctx);

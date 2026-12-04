@@ -477,13 +477,42 @@ void NetService::enterFallback(uint32_t nowMs) {
   }
   if (!apUp_) startAp();
   kernel_->events().publish(Event(EventId::NetFallback));
-  (void)nowMs;
+  if (link_) {
+    linkRetryArmed_ = true;
+    linkRetryAtMs_ = nowMs + static_cast<uint32_t>(LMP_NET_FALLBACK_RETRY_SEC) * 1000u;
+  }
+}
+
+// The cable (or the modem) still without an address in the fallback: its chip is set up again
+// from the start, as at a start of the device, and asks its address again. A link that stays up
+// without an address gives no event that would end it by itself: a W5500 that restarted on its
+// own hears nothing more. Again every LMP_NET_FALLBACK_RETRY_SEC.
+void NetService::retryLink(uint32_t nowMs) {
+  hal::LinkInfo link;
+  link_->info(link);
+  if (link.state == hal::LinkState::Connected && link.ip.isSet()) {
+    onConnected(nowMs);
+    return;
+  }
+  const char* kind = hal::linkKindName(link_->kind());
+  if (link.state == hal::LinkState::Up) {
+    LMP_LOGI(src_, "%s: still no address, its chip set up again", kind);
+  } else {
+    LMP_LOGI(src_, "%s: %s, its chip set up again", kind, hal::linkStateName(link.state));
+  }
+  const Status s = link_->restart();
+  if (s != Status::Ok) LMP_LOGW(src_, "%s: not set up again: %s", kind, statusName(s));
+  // A chip that does not answer at all is not mounted: nothing to try again.
+  if (s == Status::NotFound) return;
+  linkRetryArmed_ = true;
+  linkRetryAtMs_ = nowMs + static_cast<uint32_t>(LMP_NET_FALLBACK_RETRY_SEC) * 1000u;
 }
 
 void NetService::onConnected(uint32_t nowMs) {
   attempting_ = false;
   retryArmed_ = false;
   linkWaitArmed_ = false;
+  linkRetryArmed_ = false;
   failures_ = 0;
   state_ = NetState::Connected;
 
@@ -681,6 +710,10 @@ void NetService::tick(uint32_t nowMs) {
   if (linkWaitArmed_ && reached(nowMs, linkWaitAtMs_)) {
     linkWaitArmed_ = false;
     if (state_ == NetState::Connecting || state_ == NetState::Retrying) enterFallback(nowMs);
+  }
+  if (linkRetryArmed_ && reached(nowMs, linkRetryAtMs_)) {
+    linkRetryArmed_ = false;
+    if (link_ && state_ == NetState::Fallback) retryLink(nowMs);
   }
 
   if (attempting_ && elapsed(nowMs, attemptStartMs_) > static_cast<int32_t>(kAttemptTimeoutMs)) {

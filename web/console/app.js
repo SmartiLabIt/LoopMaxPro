@@ -39,6 +39,10 @@ const SYSTEM_TABS = [
   { id: 'services', icon: 'server' },
   { id: 'settings', icon: 'settings' },
 ];
+// A device the service of its product blocks (a license over, the state says "blocked") shows
+// only what ends the block and keeps it reachable: these tabs, and the ones a bridge adds (the
+// license). No module, nothing else of the system.
+const KEPT_WHEN_BLOCKED = ['network', 'update', 'cloud', 'settings'];
 
 function parseHash() {
   const parts = (location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -54,16 +58,20 @@ function hashOf(route) {
 function Shell({ useHash }) {
   const state = useStore(store, (s) => s.state);
   const report = useStore(store, (s) => s.report);
+  // All the modules: their interfaces are read even when the device is blocked, a bridge adds
+  // the tab of the license. Shown: none, while it is blocked.
   const modules = (state && state.modules) || [];
+  const blocked = !!(state && state.blocked);
+  const shown = blocked ? [] : modules;
   const services = ((report && report.services) || []).map((x) => x.name);
   const uis = useStore(store, (s) => s.uis);
   const firstRoute = () => {
     const fromHash = useHash ? parseHash() : null;
-    if (fromHash && (fromHash.space === 'sys' || modules.some((m) => m.name === fromHash.mod))) {
+    if (fromHash && (fromHash.space === 'sys' || shown.some((m) => m.name === fromHash.mod))) {
       return fromHash;
     }
     const last = prefs.get('module', '');
-    const mod = modules.find((m) => m.name === last) || modules[0];
+    const mod = shown.find((m) => m.name === last) || shown[0];
     return mod ? { space: 'mod', mod: mod.name, tab: 'home' } : { space: 'sys', tab: 'overview' };
   };
   const [route, setRoute] = useState(firstRoute);
@@ -139,6 +147,7 @@ function Shell({ useHash }) {
   }, [services.includes('geo')]);
 
   const sysTabs = SYSTEM_TABS.filter((x) => !x.need || services.includes(x.need))
+    .filter((x) => !blocked || KEPT_WHEN_BLOCKED.includes(x.id))
     .map((x) => ({ id: x.id, icon: x.icon, label: t('sys.' + x.id) }));
   const added = systemTabs(uis, services);
   const afterCloud = sysTabs.findIndex((x) => x.id === 'cloud');
@@ -147,24 +156,28 @@ function Shell({ useHash }) {
   const goSys = (tab) => go({ space: 'sys', tab });
   // A module the browser remembers may be gone with a new firmware: then the first one.
   const openModule = (name) => {
-    const mod = modules.find((m) => m.name === name) || modules[0];
+    const mod = shown.find((m) => m.name === name) || shown[0];
     if (mod) go({ space: 'mod', mod: mod.name, tab: 'home' });
   };
+  // Blocked: what is shown is a tab kept, the first one a bridge adds (the license) when the
+  // way asked is not; the way asked comes back by itself when the block ends.
+  const view = !blocked || (route.space === 'sys' && sysTabs.some((x) => x.id === route.tab)) ? route
+    : { space: 'sys', tab: added.length ? added[0].tab.id : 'network' };
 
-  return html`<div class=${'shell ' + route.space}>
-    <${Header} route=${route} modules=${modules}
-      onModule=${openModule} onSystem=${() => goSys('overview')}
-      onBack=${() => openModule(route.mod || prefs.get('module', ''))}/>
-    ${route.space === 'sys'
-      ? html`<${Tabs} cls="sys-tabs" items=${sysTabs} active=${route.tab} onSelect=${goSys}/>`
-      : html`<${ModuleTabs} key=${route.mod} name=${route.mod} tab=${route.tab}
-          onSelect=${(tab) => go({ space: 'mod', mod: route.mod, tab })}/>`}
+  return html`<div class=${'shell ' + view.space}>
+    <${Header} route=${view} modules=${shown}
+      onModule=${openModule} onSystem=${() => goSys(blocked ? view.tab : 'overview')}
+      onBack=${() => openModule(view.mod || prefs.get('module', ''))}/>
+    ${view.space === 'sys'
+      ? html`<${Tabs} cls="sys-tabs" items=${sysTabs} active=${view.tab} onSelect=${goSys}/>`
+      : html`<${ModuleTabs} key=${view.mod} name=${view.mod} tab=${view.tab}
+          onSelect=${(tab) => go({ space: 'mod', mod: view.mod, tab })}/>`}
     <main class="main">
       <${Banners} go=${goSys}/>
-      ${route.space === 'sys' ? html`<${SystemView} tab=${route.tab} go=${goSys} openModule=${openModule}
+      ${view.space === 'sys' ? html`<${SystemView} tab=${view.tab} go=${goSys} openModule=${openModule}
           added=${added}/>`
-        : html`<${ModuleSpace} key=${route.mod} entry=${modules.find((m) => m.name === route.mod)}
-            tab=${route.tab}/>`}
+        : html`<${ModuleSpace} key=${view.mod} entry=${modules.find((m) => m.name === view.mod)}
+            tab=${view.tab}/>`}
     </main>
     <${Footer}/>
   </div>`;

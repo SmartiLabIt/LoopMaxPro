@@ -1233,6 +1233,34 @@ void test_a_cable_out_brings_the_access_point_up() {
   TEST_ASSERT_FALSE(sys.net().apUp());
 }
 
+// The chip of the cable restarted by itself (seen on a W5500 after the router came back): the
+// address lost, the link still up, and nothing more from it, no event. In the fallback the chip
+// is set up again every LMP_NET_FALLBACK_RETRY_SEC, and the device is back on its cable by itself.
+void test_a_deaf_cable_is_set_up_again() {
+  TestBoard tb;
+  hal::native::Link cable;
+  tb.board.cable = &cable;
+  cableChosen(tb);
+  System sys(tb);
+  TEST_ASSERT_TRUE(sys.net().connected());
+
+  cable.goDeaf();
+  sys.advance(1000);
+  TEST_ASSERT_FALSE(sys.net().connected());
+  sys.advance(LMP_NET_LINK_WAIT_SEC * 1000u);
+  TEST_ASSERT_TRUE(sys.net().netState() == NetState::Fallback);
+  // Nothing comes by itself.
+  sys.advance(LMP_NET_FALLBACK_RETRY_SEC * 1000u - 2000u);
+  TEST_ASSERT_FALSE(sys.net().connected());
+  TEST_ASSERT_EQUAL_UINT(0, cable.restarts());
+  // Its turn: set up again, the address comes back.
+  sys.advance(3000);
+  TEST_ASSERT_EQUAL_UINT(1, cable.restarts());
+  TEST_ASSERT_TRUE(sys.net().connected());
+  TEST_ASSERT_TRUE(sys.net().netState() == NetState::Connected);
+  TEST_ASSERT_TRUE(logHas(sys.kernel(), "still no address, its chip set up again"));
+}
+
 void test_a_cable_chosen_whose_chip_does_not_answer() {
   TestBoard tb;
   hal::native::Link cable;
@@ -1579,6 +1607,7 @@ int main(int, char**) {
   RUN_TEST(test_a_cable_chosen_connects_by_itself);
   RUN_TEST(test_the_wifi_says_its_link);
   RUN_TEST(test_a_cable_out_brings_the_access_point_up);
+  RUN_TEST(test_a_deaf_cable_is_set_up_again);
   RUN_TEST(test_a_cable_chosen_whose_chip_does_not_answer);
   RUN_TEST(test_from_the_cable_back_to_the_wifi_network);
   RUN_TEST(test_with_the_cable_the_wifi_is_not_joined);

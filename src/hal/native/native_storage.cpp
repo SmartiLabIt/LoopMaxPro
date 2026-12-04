@@ -177,6 +177,10 @@ Status Kv::get(const char* ns, const char* key, void* out, size_t cap, size_t& l
 
 Status Kv::set(const char* ns, const char* key, const void* data, size_t len) {
   if (!safePath(ns) || !safePath(key) || (!data && len)) return Status::Invalid;
+  if (full_) {
+    ++refused_;
+    return Status::NoMem;
+  }
   std::error_code ec;
   fs::create_directories(root_ + "/" + ns, ec);
   if (ec) return Status::Io;

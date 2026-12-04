@@ -52,8 +52,28 @@ void Link::settle() {
   left_ = delay_ ? delay_ : 1;
 }
 
+// The chip set up again from the start: what kept it deaf is gone.
+Status Link::restart() {
+  ++restarts_;
+  deaf_ = false;
+  return ILink::restart();
+}
+
+// Deaf: the address is lost, the link stays up, and nothing comes any more until a restart.
+void Link::goDeaf() {
+  deaf_ = true;
+  if (!running_) return;
+  const bool had = info_.state == LinkState::Connected;
+  info_ = LinkInfo();
+  info_.state = LinkState::Up;
+  info_.speedMbps = 100;
+  info_.fullDuplex = true;
+  left_ = 0;
+  if (had) emit(NetEvent::LinkLost);
+}
+
 void Link::poll() {
-  if (!running_ || !left_ || --left_) return;
+  if (deaf_ || !running_ || !left_ || --left_) return;
   info_.state = LinkState::Connected;
   info_.ip = address_;
   info_.mask = Ip4::of(255, 255, 255, 0);

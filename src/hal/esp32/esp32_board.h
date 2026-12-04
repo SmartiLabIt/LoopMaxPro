@@ -122,6 +122,7 @@ class Kv : public IKv {
   Status eraseNamespace(const char* ns) override;
   Status commit() override { return Status::Ok; }  // every write is committed at once
  private:
+  void forgetForeign();
   bool ready_ = false;
 };
 

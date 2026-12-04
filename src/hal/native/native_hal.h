@@ -294,11 +294,16 @@ class Kv : public IKv {
   Status commit() override { return Status::Ok; }
 
   void wipe();
+  // For the tests: a storage that takes nothing more, as a full NVS of a board. Writes counted.
+  void fill(bool full) { full_ = full; }
+  unsigned refused() const { return refused_; }
 
  private:
   std::string file(const char* ns, const char* key) const;
 
   std::string root_;
+  bool full_ = false;
+  unsigned refused_ = 0;
 };
 
 // Folder of the files and of the settings. The tests wipe theirs at every start: they have

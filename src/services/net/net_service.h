@@ -141,6 +141,7 @@ class NetService : public Service, public INetService {
   void startLink(uint32_t nowMs);
   void onLinkLost(uint32_t nowMs);
   void armLinkWait(uint32_t nowMs);
+  void retryLink(uint32_t nowMs);
   // The way to the network chosen in the settings: "wifi", or one the board has and answers.
   Status changeLink(const char* name, CmdContext& ctx);
 
@@ -178,6 +179,8 @@ class NetService : public Service, public INetService {
   hal::ILink* link_ = nullptr;
   bool linkWaitArmed_ = false;     // the access point comes up when the address is late
   uint32_t linkWaitAtMs_ = 0;
+  bool linkRetryArmed_ = false;    // in the fallback: the chip of the link set up again
+  uint32_t linkRetryAtMs_ = 0;
   hal::IMutex* eventsMutex_ = nullptr;
   LogSource src_ = kLogSys;
   uint32_t pending_ = 0;

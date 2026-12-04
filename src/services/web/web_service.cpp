@@ -10,6 +10,7 @@
 
 #include <new>
 
+#include "kernel/service/product.h"
 #include "lmp_version.h"
 #include "services/config/config_service.h"
 #include "services/log/log_service.h"
@@ -664,6 +665,11 @@ void WebService::writeState(const hal::IHttpRequest& req, JsonWriter& w) const {
   w.str("lang", config.sys.lang.c_str());
   w.str("mode", modeName(kernel_->mode()));
   w.boolean("fallback", net && net->netState() == NetState::Fallback);
+  // A device the service of its product blocks (a license over): the word that says why. The
+  // console then shows only what ends the block and keeps the device reachable.
+  if (const IProduct* product = kernel_->api<IProduct>()) {
+    if (product->blocked()) w.str("blocked", product->reason());
+  }
 #if LMP_WEB_LANES
   // The console sends this many requests together, not the dozen of a page that opens.
   w.u32("lanes", LMP_WEB_LANES);

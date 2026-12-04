@@ -61,6 +61,13 @@ class ILink {
   // arrives as LinkGotIp; leaving on request raises no event.
   virtual Status start() = 0;
   virtual Status stop() = 0;
+  // The chip set up again from the start, as at the start of the device, and back in the
+  // network if it was: for a link up for long without an address, which no event will ever
+  // end. The address comes again as LinkGotIp.
+  virtual Status restart() {
+    const Status s = stop();
+    return s == Status::Ok ? start() : s;
+  }
   virtual void info(LinkInfo& out) const = 0;
   virtual void mac(Mac& out) const = 0;
 };

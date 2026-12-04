@@ -359,6 +359,9 @@ Look for these lines.
 | `mode LAN without a network: back to the access point` | the settings say `LAN` and hold no network | join a network again from the console |
 | `Internet not reachable` | Wi-Fi connected, Internet not | router or line: the local console works |
 | `network lost for N min` | the guard of the network is about to restart the board | router, signal, `doc sys.net` |
+| `eth: no address, access point up as a fallback` | the cable gave no address for 30 seconds: the access point is on, the cable is still waited for | cable, router |
+| `eth: still no address, its chip set up again`, `eth: down, its chip set up again` | from 1.0.20, every 2 minutes without an address the cable chip (W5500) is set up again from the start, as when the board starts | repeated with the cable `up`: the router (DHCP). `down`: the cable is out |
+| `<target> <command> from <source>: denied (<word>)` | from 1.0.20, a firmware with a service of its product (a license) that blocks the device: only the commands that end the block or keep the device reachable are taken | the document of that service |
 | `the device is not announced on the network: <status>`, `search of the other devices: <status>` | the name `<hostname>.local`, or the search of the other devices, does not work | `mdns` and `near.state` in `doc sys.net`; some guest networks block mDNS |
 | `<server>: timeout`, `<server>: io`, source `httpclient` | a request to that server had no answer | `doc sys.httpclient`: `failures`, `last` |
 | `<server>: no memory for a secure connection` | an `https` request waited for memory and did not get it; who asked tries again later | `heap` in `doc sys.system` |

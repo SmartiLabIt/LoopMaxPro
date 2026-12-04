@@ -73,6 +73,12 @@ Status Kernel::begin() {
       return Status::NoMem;
     }
   }
+  // A device the service of its product blocks takes from outside only what ends the block or
+  // keeps it reachable (CommandBus::kept). Without a service of the product, never.
+  commands_.setBlock([](void* self) -> const char* {
+    const IProduct* product = static_cast<Kernel*>(self)->api<IProduct>();
+    return product && product->blocked() ? product->reason() : nullptr;
+  }, this);
   begun_ = true;
   tellPreviousStart();
   if (board_.sys) board_.sys->stallGuard(LMP_STALL_GUARD_S);

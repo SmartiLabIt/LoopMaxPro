@@ -7,6 +7,7 @@
 
 #include <new>
 
+#include "kernel/service/product.h"
 #include "services/net/net_service.h"
 
 namespace lmp {
@@ -122,11 +123,24 @@ bool MqttService::roomReady() {
   return inbox_ && out_;
 }
 
+const char* MqttService::blockedBy() const {
+  const IProduct* product = kernel_->api<IProduct>();
+  return product && product->blocked() ? product->reason() : nullptr;
+}
+
 void MqttService::apply() {
   const MqttSettings& cfg = kernel_->config().mqtt;
   leave();
+  const char* blocked = blockedBy();
+  held_ = blocked != nullptr;
   if (!cfg.enabled) {
     recover();   // turned off by the settings: nothing is wrong
+    return;
+  }
+  if (blocked) {
+    // A device its product blocks (a license over) is not in the home: leave() told the broker
+    // "offline", and Home Assistant shows it so until the block ends.
+    degrade(blocked);
     return;
   }
   if (cfg.host.empty()) {
@@ -248,6 +262,9 @@ void MqttService::onEvent(const Event& event) {
     online_ = false;
     apply();
   } else if (event.id == EventId::ConfigChanged && event.a == Config::kMqtt) {
+    apply();
+  } else if (event.id == EventId::ProductChanged && (blockedBy() != nullptr) != held_) {
+    // Blocked or free again: off the broker, or back on it.
     apply();
   } else if (event.id == EventId::ConfigChanged && event.a == Config::kSys && wanted_) {
     // The host name is part of the topics and of the name given to the broker: a new one

@@ -91,6 +91,9 @@ class MqttService : public Service, public IMqttService {
   bool wanted_ = false;      // the settings ask for a connection and the network is there
   bool up_ = false;
   bool online_ = false;
+  bool held_ = false;        // the service of the product blocks the device: no broker
+  // The word of the block, null when the device is not blocked.
+  const char* blockedBy() const;
   uint32_t upSinceMs_ = 0;
   uint32_t connections_ = 0;
   uint32_t sent_ = 0;

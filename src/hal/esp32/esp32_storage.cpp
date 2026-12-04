@@ -223,7 +223,26 @@ Status Kv::begin() {
     err = nvs_flash_init();
   }
   ready_ = err == ESP_OK;
+  if (ready_) forgetForeign();
   return ready_ ? Status::Ok : Status::Io;
+}
+
+// What earlier firmwares left in the storage and nobody reads: the settings the Wi-Fi driver kept
+// for itself (here it keeps none, nvs_enable is 0: LoopMaxPro keeps the network), and the ones of
+// the first firmware of the RatTrapHub, before LoopMaxPro. On a board that had them they were a
+// fifth of the storage, and the storage was full: nothing could be saved any more, not even the
+// clock of the license. A space that is not there is not made: opened only to
+// read first.
+void Kv::forgetForeign() {
+  static const char* const kForeign[] = {"nvs.net80211", "RatTrapHub"};
+  for (const char* ns : kForeign) {
+    nvs_handle_t handle;
+    if (nvs_open(ns, NVS_READONLY, &handle) != ESP_OK) continue;
+    nvs_close(handle);
+    if (nvs_open(ns, NVS_READWRITE, &handle) != ESP_OK) continue;
+    if (nvs_erase_all(handle) == ESP_OK) nvs_commit(handle);
+    nvs_close(handle);
+  }
 }
 
 Status Kv::get(const char* ns, const char* key, void* out, size_t cap, size_t& len) {

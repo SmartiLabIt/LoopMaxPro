@@ -4,6 +4,16 @@ What each version fixes and adds. The newest on top. Written in English: the not
 shown as they are, in the console and on the server.
 The versions of the modules have their notes in the folder of each module.
 
+## 1.0.20 (2026-12-04)
+
+- A Professional device whose license is over can be used only to renew it: from the console, the server, the serial port or MQTT it takes only the license, the network, the server, the updates, the access, its name, the restart and the reset. Its local console shows only those pages
+- A Professional device whose license is over leaves the broker of the home saying offline: Home Assistant shows it so until the license is renewed. It tells the server nothing of its work, only what the license needs
+- On the cable, a device left without an address sets up its cable chip again every 2 minutes, as at its start: a W5500 that restarted by itself stayed deaf, with its cable up, until the device was restarted
+- A license given or renewed is taken even when the storage of the board has no room to keep it: it works until the next start, and the server gives it again
+- A storage with no room left no longer costs a third of the processor: the clock of the license is tried again every 10 minutes, and the log says it once
+- A license code typed in the console no longer moves the clock of the license 49 days ahead
+- At its start the board removes from its storage what earlier firmwares left there and nobody reads: on a board that had them, they filled it
+
 ## 1.0.19 (2026-12-02)
 
 - Zappy 1, the module with one output, has the name of its family: it was Zappy 1CH. The devices that have it update to the new name and keep their settings

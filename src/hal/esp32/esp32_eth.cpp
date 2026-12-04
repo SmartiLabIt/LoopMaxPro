@@ -140,6 +140,35 @@ Status Eth::stop() {
   return Status::Ok;
 }
 
+// The W5500 set up again as by the install of its driver: the pin of its reset, its own reset,
+// the setup of its registers, its address, then the start. The interface of the network stays
+// the same (its name, the mDNS on it); stopped and started, it asks its address again. A W5500
+// that restarted by itself has lost its setup and hears nothing more while its cable stays up:
+// nothing else brings it back.
+Status Eth::restart() {
+  if (missing_) return Status::NotFound;
+  if (!ready_) return Status::Denied;
+  const bool was = running_;
+  if (running_) {
+    esp_eth_stop(eth_);
+    running_ = false;
+  }
+  macDriver_->deinit(macDriver_);
+  phy_->reset_hw(phy_);
+  esp_err_t e = macDriver_->init(macDriver_);
+  if (e == ESP_OK) e = phy_->init(phy_);
+  if (e == ESP_OK) {
+    uint8_t address[6];
+    memcpy(address, mac_.b, sizeof(address));
+    e = esp_eth_ioctl(eth_, ETH_CMD_S_MAC_ADDR, address);
+  }
+  xSemaphoreTake(lock_, portMAX_DELAY);
+  info_ = LinkInfo();
+  xSemaphoreGive(lock_);
+  if (e != ESP_OK) return Status::Io;
+  return was ? start() : Status::Ok;
+}
+
 void Eth::info(LinkInfo& out) const {
   if (!lock_) {
     out = info_;

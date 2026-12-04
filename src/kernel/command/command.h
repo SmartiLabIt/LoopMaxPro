@@ -197,6 +197,16 @@ class CommandBus {
 
   CommandBus() = default;
 
+  // Whether the device is blocked by the service of its product (a license over), and the word
+  // for it; null when it is not. While it is, a command from outside the program runs only when
+  // it ends the block or keeps the device reachable and in order (kept()): any other answers
+  // Denied, with that word as the field. Without it, nothing is ever blocked.
+  using BlockFn = const char* (*)(void* ctx);
+  void setBlock(BlockFn fn, void* ctx) {
+    blockFn_ = fn;
+    blockCtx_ = ctx;
+  }
+
   // A target is written "<prefix>.<name>", for example "sys.net" or "mod.zappy2".
   // Both texts must stay valid. describe writes the members of the state document.
   Status addTarget(const char* prefix, const char* name, DescribeFn describe, uint8_t& id);
@@ -260,7 +270,10 @@ class CommandBus {
   const Command* findCommand(uint8_t target, StringView name) const;
   Status parse(const Command& cmd, const JsonValue& json, Args& out, CmdContext& ctx) const;
   bool allows(CmdRole role, const Command& cmd) const;
+  bool kept(const Command& cmd) const;
 
+  BlockFn blockFn_ = nullptr;
+  void* blockCtx_ = nullptr;
   Target targets_[LMP_MAX_TARGETS];
   Command commands_[LMP_MAX_COMMANDS];
   size_t targetCount_ = 0;
